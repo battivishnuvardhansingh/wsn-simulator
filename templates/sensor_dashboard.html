@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+    <head><title></title></head>
+    <body style="margin:0;">
+
+
+<div style="
+    
+    background:linear-gradient(135deg,#1e3a8a,#2563eb,#1e40af);
+    
+">
+
+<!-- ================= HEADER ================= -->
+
+
+<nav style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 35px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    position:sticky;
+    top:0;
+    z-index:999;
+">
+
+    <!-- BRAND -->
+    <div style="
+        color:rgb(1, 1, 1);
+        font-size:20px;
+        font-weight:800;
+        white-space:nowrap;
+    ">
+        📡 WSN Simulator
+    </div>
+
+    <!-- MAIN LINKS -->
+    <div style="
+        display:flex;
+        gap:14px;
+        align-items:center;
+        flex-wrap:nowrap;
+        justify-content:flex-end;
+        white-space:nowrap;
+    ">
+
+        {% for name, link, color in [
+            ('🏠 Home','index','#22c55e'),
+            ('▶ Simulation','overview','#38bdf8'),
+            ('🌐 Network','network','#a78bfa'),
+            ('📊 Compare','comparison','#f97316')
+        ] %}
+        <a href="{{ url_for(link) }}"
+           style="
+            padding:9px 16px;
+            border-radius:22px;
+            color:white;
+            text-decoration:none;
+            font-weight:700;
+            background:{{ color }};
+            box-shadow:0 8px 18px rgba(0,0,0,0.22);
+            transition:all 0.25s ease;
+            white-space:nowrap;
+           "
+           onmouseover="this.style.transform='scale(1.07)'"
+           onmouseout="this.style.transform='scale(1)'">
+            {{ name }}
+        </a>
+        {% endfor %}
+
+        <div style="position:relative;">
+            <button id="moreBtn" type="button"
+                style="
+                    padding:9px 16px;
+                    border:none;
+                    border-radius:22px;
+                    background:#0ea5e9;
+                    color:white;
+                    font-weight:800;
+                    cursor:pointer;
+                    box-shadow:0 8px 18px rgba(0,0,0,0.22);
+                ">
+                More ▾
+            </button>
+
+            <div id="dropdownMenu" style="
+    position:absolute;
+    top:48px;
+    right:0;
+    background:white;
+    border-radius:14px;
+    box-shadow:0 18px 40px rgba(0,0,0,0.25);
+    display:none;
+    flex-direction:column;
+    min-width:200px;
+    overflow:hidden;
+">
+    <a href="{{ url_for('leach') }}" style="dropdown">🔵 LEACH</a>
+    <a href="{{ url_for('spin') }}" style="dropdown">🟢 SPIN</a>
+    <a href="{{ url_for('sensor_dashboard') }}" style="dropdown">📡 Sensor</a>
+    <a href="{{ url_for('analytics') }}" style="dropdown">📈 Analytics</a>
+    <a href="{{ url_for('dashboard') }}" style="dropdown">📊 Dashboard</a>
+    <a href="{{ url_for('protocols') }}" style="dropdown">📚 Protocols</a>
+    <a href="{{ url_for('logout') }}" style="dropdown">🚪 Logout</a>
+</div>
+
+        </div>
+
+    </div>
+</nav>
+
+<style>
+a[style="dropdown"]{
+    padding:12px 14px;
+    text-decoration:none;
+    color:#0f172a;
+    font-weight:700;
+    border-bottom:1px solid #e2e8f0;
+    background:white;
+    transition:0.2s;
+}
+a[style="dropdown"]:hover{
+    background:#f1f5f9;
+}
+</style>
+
+<!-- ================= SUMMARY CARDS ================= -->
+<div style="
+    max-width:1000px;
+    margin:20px auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+">
+
+    <!-- Total Sensors -->
+    <div style="
+        background:white;
+        padding:25px;
+        border-radius:18px;
+        text-align:center;
+        box-shadow:0 15px 30px rgba(0,0,0,0.25);
+    ">
+        <h3 style="color:#1e3a8a;margin:0;">🔢 Total Records</h3>
+        <p style="font-size:32px;font-weight:bold;margin:10px 0 0;">
+            {{ rows|length }}
+        </p>
+    </div>
+
+    <!-- System Status -->
+    <div style="
+        background:white;
+        padding:25px;
+        border-radius:18px;
+        text-align:center;
+        box-shadow:0 15px 30px rgba(0,0,0,0.25);
+    ">
+        <h3 style="color:#1e3a8a;margin:0;">🟢 System Status</h3>
+        <p style="font-size:20px;font-weight:600;color:#16a34a;margin-top:10px;">
+            Active
+        </p>
+    </div>
+
+    <!-- Last Update -->
+    <div style="
+        background:white;
+        padding:25px;
+        border-radius:18px;
+        text-align:center;
+        box-shadow:0 15px 30px rgba(0,0,0,0.25);
+    ">
+        <h3 style="color:#1e3a8a;margin:0;">⏱ Last Update</h3>
+        <p style="font-size:18px;margin-top:10px;">
+            Real-time
+        </p>
+    </div>
+
+</div>
+
+<!-- ================= SENSOR TABLE CARD ================= -->
+<div style="
+    max-width:1000px;
+    margin:25px auto 60px;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+
+    <h2 style="color:#1e3a8a;margin-top:0;">📊 Latest Sensor Readings</h2>
+
+    <p style="color:red;font-weight:600;">
+        Duplicate sensor values are automatically filtered to save energy.
+    </p>
+
+    <table style="
+        width:100%;
+        border-collapse:collapse;
+        margin-top:20px;
+        font-size:15px;
+    ">
+        <tr style="background:#1e3a8a;color:white;">
+            <th style="padding:12px;">ID</th>
+            <th style="padding:12px;">Sensor</th>
+            <th style="padding:12px;">Value</th>
+            <th style="padding:12px;">Status</th>
+            <th style="padding:12px;">Time</th>
+        </tr>
+
+        {% for r in rows %}
+        {% set status = "Normal" %}
+        {% set color = "#16a34a" %}
+
+        {% if r[2]|float > 80 %}
+            {% set status = "Critical" %}
+            {% set color = "#dc2626" %}
+        {% elif r[2]|float > 60 %}
+            {% set status = "Warning" %}
+            {% set color = "#f59e0b" %}
+        {% endif %}
+
+        <tr style="text-align:center;border-bottom:1px solid #e5e7eb;">
+            <td style="padding:10px;">{{ r[0] }}</td>
+            <td style="padding:10px;">{{ r[1] }}</td>
+            <td style="padding:10px;">{{ r[2] }}</td>
+
+            <td style="padding:10px;">
+                <span style="
+                    background:{{ color }};
+                    color:white;
+                    padding:5px 12px;
+                    border-radius:20px;
+                    font-size:13px;
+                    font-weight:600;
+                ">
+                    {{ status }}
+                </span>
+            </td>
+
+            <td style="padding:10px;">{{ r[3] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+</div>
+
+<!-- ================= FOOTER INFO ================= -->
+<div style="
+    text-align:center;
+    color:#cbd5f5;
+    margin:20px 0 50px;
+    font-size:14px;
+">
+    Sensor data helps reduce redundancy and optimize network energy usage.
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const btn = document.getElementById("moreBtn");
+    const menu = document.getElementById("dropdownMenu");
+
+    if (btn && menu) {
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            menu.style.display =
+                menu.style.display === "flex" ? "none" : "flex";
+        });
+
+        document.addEventListener("click", function () {
+            menu.style.display = "none";
+        });
+    }
+});
+</script>
+
+</body>
+</html>

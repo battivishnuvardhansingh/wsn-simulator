@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WSN Project</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body { font-family: Arial; margin:0; text-align:center; }
+        .navbar {
+            background:#2c3e50;
+            padding:15px;
+        }
+        .navbar a {
+            color:white;
+            text-decoration:none;
+            margin:10px;
+            padding:8px 15px;
+            background:#3498db;
+            border-radius:5px;
+        }
+        .navbar a:hover { background:#1abc9c; }
+        .content { padding:30px; }
+    </style>
+</head>
+<body>
+    <h3 class="corner-title">
+    Redundancy Free Smart City Using SPIN Protocols
+</h3>
+
+
+
+<div class="content">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

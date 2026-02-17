@@ -1,0 +1,435 @@
+{% extends "base.html" %}
+{% block content %}
+
+<body style="
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(135deg,#1e3a8a,#2563eb,#1e40af);
+    font-family:'Segoe UI',sans-serif;
+">
+
+<!-- ================= NAVBAR ================= -->
+<nav style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 35px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    position:sticky;
+    top:0;
+    z-index:999;
+">
+
+    <!-- BRAND -->
+    <div style="color:white;font-size:20px;font-weight:800;letter-spacing:0.3px;">
+        📡 WSN Simulator
+    </div>
+
+    <!-- MAIN LINKS -->
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+
+        {% for name, link, color in [
+            ('🏠 Home','index','#22c55e'),
+            ('▶ Simulation','overview','#38bdf8'),
+            ('🌐 Network','network','#a78bfa'),
+            ('📊 Compare','comparison','#f97316')
+        ] %}
+        <a href="{{ url_for(link) }}"
+           style="
+            padding:9px 16px;
+            border-radius:22px;
+            color:white;
+            text-decoration:none;
+            font-weight:700;
+            background:{{ color }};
+            box-shadow:0 8px 18px rgba(0,0,0,0.22);
+            transition:all 0.25s ease;
+           "
+           onmouseover="this.style.transform='scale(1.07)'"
+           onmouseout="this.style.transform='scale(1)'">
+            {{ name }}
+        </a>
+        {% endfor %}
+
+        <!-- DROPDOWN -->
+        <div style="position:relative;">
+            <button id="moreBtn" type="button"
+                style="
+                    padding:9px 16px;
+                    border:none;
+                    border-radius:22px;
+                    background:#0ea5e9;
+                    color:white;
+                    font-weight:800;
+                    cursor:pointer;
+                    box-shadow:0 8px 18px rgba(0,0,0,0.22);
+                    transition:all 0.25s ease;
+                "
+                onmouseover="this.style.transform='scale(1.07)'"
+                onmouseout="this.style.transform='scale(1)'"
+            >
+                More ▾
+            </button>
+
+            <div id="dropdownMenu" style="
+                position:absolute;
+                top:48px;
+                right:0;
+                background:white;
+                border-radius:14px;
+                box-shadow:0 18px 40px rgba(0,0,0,0.25);
+                display:none;
+                flex-direction:column;
+                min-width:200px;
+                overflow:hidden;
+            ">
+                <a href="{{ url_for('leach') }}" style="dropdown">🔵 LEACH</a>
+                <a href="{{ url_for('spin') }}" style="dropdown">🟢 SPIN</a>
+                <a href="{{ url_for('analytics') }}" style="dropdown">📈 Analytics</a>
+                <a href="{{ url_for('dashboard') }}" style="dropdown">📊 Dashboard</a>
+                <a href="{{ url_for('protocols') }}" style="dropdown">📚 Protocols</a>
+                <a href="{{ url_for('sensor_dashboard') }}" style="dropdown">📡 Sensor</a>
+                <a href="{{ url_for('logout') }}" style="dropdown">🚪 Logout</a>
+            </div>
+        </div>
+
+    </div>
+</nav>
+
+<style>
+a[style="dropdown"]{
+    padding:12px 14px;
+    text-decoration:none;
+    color:#0f172a;
+    font-weight:700;
+    border-bottom:1px solid #e2e8f0;
+    background:white;
+    transition:0.2s;
+}
+a[style="dropdown"]:hover{
+    background:#f1f5f9;
+}
+</style>
+
+<script>
+const btn = document.getElementById("moreBtn");
+const menu = document.getElementById("dropdownMenu");
+
+btn.addEventListener("click", () => {
+    menu.style.display = (menu.style.display === "flex") ? "none" : "flex";
+});
+
+// close dropdown when click outside
+document.addEventListener("click", (e) => {
+    if (!btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.style.display = "none";
+    }
+});
+</script>
+
+
+    
+</div>
+<div style="
+    max-width:950px;
+    margin:55px auto 20px;
+    text-align:center;
+    color:white;
+    padding:0 14px;
+">
+    <h1 style="font-size:38px;margin:0 0 10px;">ℹ About This Project</h1>
+    <p style="color:#dbeafe;font-size:16px;margin:0;line-height:1.6;">
+        Energy Efficient Routing Protocol Comparison in Wireless Sensor Networks
+    </p>
+</div>
+
+<!-- ================= OVERVIEW CARD ================= -->
+<div style="
+    max-width:950px;
+    margin:24px auto;
+    background:white;
+    padding:40px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+    <h2 style="color:#1e3a8a;margin-top:0;">📌 Project Overview</h2>
+
+    <p style="color:#475569;line-height:1.8;font-size:15px;">
+        This project focuses on the simulation and comparison of two
+        energy-efficient routing protocols — <b>LEACH</b> and <b>SPIN</b> —
+        used in Wireless Sensor Networks (WSNs). The goal is to analyze how routing
+        strategies impact <b>energy consumption</b>, <b>network lifetime</b>,
+        <b>delay</b>, and <b>throughput</b>.
+    </p>
+
+    <p style="color:#475569;line-height:1.8;font-size:15px;">
+        Wireless Sensor Networks are used in environmental monitoring, smart agriculture,
+        military surveillance, healthcare, and industrial automation. Since sensor nodes have
+        limited battery power, energy-efficient communication is critical.
+    </p>
+</div>
+
+<!-- ================= FEATURES ================= -->
+<div style="
+    max-width:950px;
+    margin:24px auto;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+    <h2 style="color:#1e3a8a;margin-top:0;">✨ Key Features</h2>
+
+    <ul style="color:#475569;font-size:15px;line-height:1.9;padding-left:20px;text-align:left;margin:0;">
+        <li>Simulation of wireless sensor network topology</li>
+        <li>Source and destination node selection</li>
+        <li>Implementation of LEACH and SPIN protocols</li>
+        <li>Energy consumption analysis</li>
+        <li>Delay and throughput measurement</li>
+        <li>Graphical performance comparison</li>
+        <li>Interactive web-based interface</li>
+        <li>Analytics dashboard</li>
+    </ul>
+</div>
+
+<!-- ================= PROTOCOLS ================= -->
+<div style="
+    max-width:950px;
+    margin:24px auto;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+    <h2 style="color:#1e3a8a;margin-top:0;">📡 Protocols Implemented</h2>
+
+    <h3 style="color:#2563eb;margin-bottom:6px;">🔵 LEACH Protocol</h3>
+    <p style="color:#475569;line-height:1.8;font-size:15px;margin-top:0;">
+        LEACH (Low Energy Adaptive Clustering Hierarchy) forms clusters and selects
+        cluster heads. Cluster heads aggregate data from members and send it to the base station.
+        Cluster head rotation balances energy usage and increases network lifetime.
+    </p>
+
+    <h3 style="color:#16a34a;margin-bottom:6px;">🟢 SPIN Protocol</h3>
+    <p style="color:#475569;line-height:1.8;font-size:15px;margin-top:0;">
+        SPIN (Sensor Protocol for Information via Negotiation) avoids redundant transmissions.
+        Nodes advertise data (ADV), interested nodes request it (REQ), then data is sent (DATA).
+        This saves energy and improves scalability.
+    </p>
+</div>
+
+<!-- ================= TECHNOLOGIES ================= -->
+<div style="
+    max-width:950px;
+    margin:24px auto;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+    <h2 style="color:#1e3a8a;margin-top:0;">💻 Technologies Used</h2>
+
+    <ul style="color:#475569;font-size:15px;line-height:1.9;padding-left:20px;text-align:left;margin:0;">
+        <li><strong>Python</strong> – Core programming language</li>
+        <li><strong>Flask</strong> – Web framework</li>
+        <li><strong>NetworkX</strong> – Network graph simulation</li>
+        <li><strong>Matplotlib</strong> – Performance graphs</li>
+        <li><strong>SQLite</strong> – User database</li>
+        <li><strong>HTML & CSS</strong> – Frontend design</li>
+    </ul>
+</div>
+
+<!-- ================= WORKFLOW ================= -->
+<div style="
+    max-width:950px;
+    margin:24px auto;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+    <h2 style="color:#1e3a8a;margin-top:0;">⚙️ System Workflow</h2>
+
+    <ol style="color:#475569;font-size:15px;line-height:1.9;padding-left:20px;text-align:left;margin:0;">
+        <li>User login or registration</li>
+        <li>Network topology generation</li>
+        <li>Selection of source and destination nodes</li>
+        <li>Execution of LEACH routing</li>
+        <li>Execution of SPIN routing</li>
+        <li>Performance comparison</li>
+        <li>Analytics and dashboard visualization</li>
+    </ol>
+</div>
+
+<!-- ================= BENEFITS ================= -->
+<div style="
+    max-width:950px;
+    margin:24px auto;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+    <h2 style="color:#1e3a8a;margin-top:0;">🚀 Project Benefits</h2>
+
+    <ul style="color:#475569;font-size:15px;line-height:1.9;padding-left:20px;text-align:left;margin:0;">
+        <li>Demonstrates energy-efficient routing concepts</li>
+        <li>Helps students understand WSN protocols</li>
+        <li>Provides visual performance comparisons</li>
+        <li>Can be extended with more protocols</li>
+        <li>Supports real-time simulation ideas</li>
+    </ul>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<div style="
+    text-align:center;
+    color:#cbd5f5;
+    margin:40px 0 60px;
+    font-size:14px;
+">
+    Developed as a Wireless Sensor Network Simulation Project
+</div>
+
+<!-- ================= PROJECT IMAGES ================= -->
+<section style="
+    max-width:950px;
+    margin:30px auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:22px;
+    padding:0 12px;
+">
+
+    <div style="
+        background:white;
+        padding:15px;
+        border-radius:18px;
+        text-align:center;
+        box-shadow:0 20px 35px rgba(0,0,0,0.3);
+    ">
+        <img src="{{ url_for('static', filename='images/wsn.jpg') }}"
+             style="width:100%;border-radius:12px;max-height:180px;object-fit:cover;">
+        <h3 style="color:#0f172a;margin:14px 0 0;">📡 Wireless Sensor Network</h3>
+        <p style="color:#64748b;margin:8px 0 0;font-size:14px;line-height:1.6;">
+            Nodes collect data and forward it to the base station using routing protocols.
+        </p>
+    </div>
+
+    <div style="
+        background:white;
+        padding:15px;
+        border-radius:18px;
+        text-align:center;
+        box-shadow:0 20px 35px rgba(0,0,0,0.3);
+    ">
+        <img src="{{ url_for('static', filename='images/leach.png') }}"
+             style="width:100%;border-radius:12px;max-height:180px;object-fit:cover;">
+        <h3 style="color:#0f172a;margin:14px 0 0;">🔵 LEACH Protocol</h3>
+        <p style="color:#64748b;margin:8px 0 0;font-size:14px;line-height:1.6;">
+            Cluster-based routing with rotating cluster heads to balance energy.
+        </p>
+    </div>
+
+    <div style="
+        background:white;
+        padding:15px;
+        border-radius:18px;
+        text-align:center;
+        box-shadow:0 20px 35px rgba(0,0,0,0.3);
+    ">
+        <img src="{{ url_for('static', filename='images/spin.png') }}"
+             style="width:100%;border-radius:12px;max-height:180px;object-fit:cover;">
+        <h3 style="color:#0f172a;margin:14px 0 0;">🟢 SPIN Protocol</h3>
+        <p style="color:#64748b;margin:8px 0 0;font-size:14px;line-height:1.6;">
+            Negotiation-based routing (ADV–REQ–DATA) to avoid redundancy.
+        </p>
+    </div>
+
+</section>
+
+<!-- ================= GRAPH EXPLANATION ================= -->
+<section style="
+    max-width:950px;
+    margin:40px auto;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+
+    <h2 style="text-align:center;color:#1e3a8a;margin-top:0;">
+        📊 Graphical Analysis
+    </h2>
+
+    <p style="text-align:center;color:#475569;margin-bottom:20px;font-size:15px;line-height:1.7;">
+        The comparison graph shows how LEACH and SPIN differ in energy usage, delay and throughput.
+    </p>
+
+    <img src="{{ url_for('static', filename='images/comparison.png') }}"
+         style="
+            width:100%;
+            border-radius:15px;
+            box-shadow:0 15px 30px rgba(0,0,0,0.25);
+            max-height:420px;
+            object-fit:contain;
+            background:#f8fafc;
+         ">
+
+    <ul style="margin:18px 0 0;color:#475569;font-size:15px;line-height:1.8;">
+        <li><b>LEACH</b> distributes energy by rotating cluster heads.</li>
+        <li><b>SPIN</b> reduces redundant data transmissions using negotiation.</li>
+        <li>Lower energy usage generally leads to better <b>network lifetime</b>.</li>
+    </ul>
+
+</section>
+
+<!-- ================= FUTURE SCOPE ================= -->
+<section style="
+    max-width:950px;
+    margin:40px auto;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+
+    <h2 style="color:#1e3a8a;text-align:center;margin-top:0;">
+        🚀 Future Scope
+    </h2>
+
+    <ul style="color:#475569;font-size:15px;line-height:1.9;margin:0;">
+        <li>Integration with real sensor hardware (IoT devices).</li>
+        <li>Support for more protocols (PEGASIS, HEED, AODV, DSR, etc.).</li>
+        <li>AI/ML-based adaptive routing for better energy optimization.</li>
+        <li>Real-time dashboards with live data and alerts.</li>
+        <li>Cloud storage for long-term performance tracking.</li>
+    </ul>
+
+</section>
+
+<!-- ================= CONCLUSION ================= -->
+<section style="
+    max-width:950px;
+    margin:30px auto 70px;
+    background:white;
+    padding:35px;
+    border-radius:22px;
+    box-shadow:0 25px 50px rgba(0,0,0,0.35);
+">
+
+    <h2 style="color:#1e3a8a;text-align:center;margin-top:0;">
+        📌 Conclusion
+    </h2>
+
+    <p style="color:#475569;font-size:15px;line-height:1.9;text-align:center;margin:0;">
+        This project demonstrates energy-efficient routing in Wireless Sensor Networks.
+        <b>SPIN</b> reduces redundant transmissions and improves network lifetime,
+        while <b>LEACH</b> provides structured routing with balanced energy usage through clustering.
+    </p>
+
+</section>
+
+</body>
+{% endblock %}

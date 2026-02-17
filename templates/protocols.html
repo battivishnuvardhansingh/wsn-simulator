@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block content %}
+
+<body style="
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(135deg,#1e3a8a,#2563eb,#1e40af);
+    font-family:'Segoe UI',sans-serif;
+">
+
+<!-- ================= NAVBAR (SAME AS INDEX) ================= -->
+<nav style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 35px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    position:sticky;
+    top:0;
+    z-index:999;
+">
+
+    <!-- BRAND -->
+    <div style="color:white;font-size:20px;font-weight:800;">
+        📡 WSN Simulator
+    </div>
+
+    <!-- MAIN LINKS -->
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+
+        {% for name, link, color in [
+            ('🏠 Home','index','#22c55e'),
+            ('▶ Simulation','overview','#38bdf8'),
+            ('🌐 Network','network','#a78bfa'),
+            ('📊 Compare','comparison','#f97316')
+        ] %}
+        <a href="{{ url_for(link) }}"
+           style="
+            padding:9px 16px;
+            border-radius:22px;
+            color:white;
+            text-decoration:none;
+            font-weight:700;
+            background:{{ color }};
+            box-shadow:0 8px 18px rgba(0,0,0,0.22);
+            transition:all 0.25s ease;
+           "
+           onmouseover="this.style.transform='scale(1.07)'"
+           onmouseout="this.style.transform='scale(1)'">
+            {{ name }}
+        </a>
+        {% endfor %}
+
+        <!-- DROPDOWN -->
+        <div style="position:relative;">
+            <button id="moreBtn" type="button"
+                style="
+                    padding:9px 16px;
+                    border:none;
+                    border-radius:22px;
+                    background:#0ea5e9;
+                    color:white;
+                    font-weight:800;
+                    cursor:pointer;
+                    box-shadow:0 8px 18px rgba(0,0,0,0.22);
+                    transition:all 0.25s ease;
+                "
+                onmouseover="this.style.transform='scale(1.07)'"
+                onmouseout="this.style.transform='scale(1)'"
+            >
+                More ▾
+            </button>
+
+            <div id="dropdownMenu" style="
+                position:absolute;
+                top:48px;
+                right:0;
+                background:white;
+                border-radius:14px;
+                box-shadow:0 18px 40px rgba(0,0,0,0.25);
+                display:none;
+                flex-direction:column;
+                min-width:210px;
+                overflow:hidden;
+            ">
+                <a href="{{ url_for('leach') }}" style="dropdown">🔵 LEACH</a>
+                <a href="{{ url_for('spin') }}" style="dropdown">🟢 SPIN</a>
+                <a href="{{ url_for('analytics') }}" style="dropdown">📈 Analytics</a>
+                <a href="{{ url_for('dashboard') }}" style="dropdown">📊 Dashboard</a>
+                <a href="{{ url_for('protocols') }}" style="dropdown">📚 Protocols</a>
+                <a href="{{ url_for('sensor_dashboard') }}" style="dropdown">📡 Sensor</a>
+                <a href="{{ url_for('logout') }}" style="dropdown">🚪 Logout</a>
+            </div>
+        </div>
+
+    </div>
+</nav>
+
+<style>
+a[style="dropdown"]{
+    padding:12px 14px;
+    text-decoration:none;
+    color:#0f172a;
+    font-weight:700;
+    border-bottom:1px solid #e2e8f0;
+    background:white;
+    transition:0.2s;
+}
+a[style="dropdown"]:hover{
+    background:#f1f5f9;
+}
+table td{
+    padding:12px;
+    border-bottom:1px solid #cbd5f5;
+}
+</style>
+
+<script>
+const btn = document.getElementById("moreBtn");
+const menu = document.getElementById("dropdownMenu");
+
+btn.addEventListener("click", () => {
+    menu.style.display = (menu.style.display === "flex") ? "none" : "flex";
+});
+document.addEventListener("click", (e) => {
+    if (!btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.style.display = "none";
+    }
+});
+</script>
+
+<!-- ================= MAIN CARD ================= -->
+<div style="
+    max-width:950px;
+    margin:60px auto;
+    padding:45px;
+    background:rgba(255,255,255,0.96);
+    border-radius:28px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.35);
+">
+
+    <h1 style="text-align:center;color:#1e3a8a;margin-top:0;">
+        📚 Routing Protocol Details
+    </h1>
+
+    <p style="text-align:center;color:#64748b;margin-top:10px;line-height:1.7;">
+        This page explains how <b>LEACH</b> and <b>SPIN</b> work in Wireless Sensor Networks,
+        what steps they follow, and where each protocol performs best.
+    </p>
+
+    <!-- ================= LEACH ================= -->
+    <div style="
+        background:#eff6ff;
+        padding:25px;
+        border-radius:20px;
+        margin-top:35px;
+        box-shadow:0 15px 30px rgba(0,0,0,0.2);
+    ">
+        <h2 style="color:#1e40af;margin-top:0;">🔵 LEACH Protocol</h2>
+
+        <p style="color:#334155;line-height:1.8;">
+            <b>LEACH (Low Energy Adaptive Clustering Hierarchy)</b> is a hierarchical routing protocol
+            that forms clusters of sensor nodes. Each cluster selects a <b>Cluster Head (CH)</b> that
+            collects data from its members, aggregates it, and sends it to the base station.
+            To balance energy consumption, cluster heads <b>rotate periodically</b>.
+        </p>
+
+        <h3 style="color:#1e3a8a;">Key Features</h3>
+        <ul style="color:#334155;line-height:1.9;">
+            <li><b>Cluster-based communication</b> (nodes send data to CH, not directly to base station)</li>
+            <li><b>Random CH rotation</b> to distribute energy usage</li>
+            <li><b>Data aggregation</b> at CH (reduces number of transmissions)</li>
+            <li><b>TDMA scheduling</b> for members (reduces collisions)</li>
+        </ul>
+
+        <h3 style="color:#1e3a8a;">Working Phases</h3>
+        <ol style="color:#334155;line-height:1.9;">
+            <li><b>Setup Phase</b>: CHs are elected and clusters are formed.</li>
+            <li><b>Steady-State Phase</b>: Nodes transmit sensed data to CH based on schedule.</li>
+            <li><b>Rotation</b>: After some rounds, new CHs are selected to balance energy.</li>
+        </ol>
+
+        <h3 style="color:#1e3a8a;">Where LEACH Performs Best</h3>
+        <ul style="color:#334155;line-height:1.9;">
+            <li>Networks where nodes are <b>static</b> and evenly distributed</li>
+            <li>Applications where periodic reporting is needed</li>
+            <li>Medium-size networks with reliable clustering</li>
+        </ul>
+
+        <h3 style="color:#1e3a8a;">Advantages</h3>
+        <ul style="color:#334155;line-height:1.9;">
+            <li>Balances energy usage through CH rotation</li>
+            <li>Reduces transmissions via data aggregation</li>
+            <li>Improves lifetime compared to direct transmission</li>
+        </ul>
+
+        <h3 style="color:#1e3a8a;">Limitations</h3>
+        <ul style="color:#334155;line-height:1.9;">
+            <li>If a CH dies early, cluster performance degrades</li>
+            <li>Random CH selection may cause uneven CH distribution</li>
+            <li>Not ideal for very large or highly dynamic networks</li>
+        </ul>
+    </div>
+
+    <!-- ================= SPIN ================= -->
+    <div style="
+        background:#ecfdf5;
+        padding:25px;
+        border-radius:20px;
+        margin-top:35px;
+        box-shadow:0 15px 30px rgba(0,0,0,0.2);
+    ">
+        <h2 style="color:#065f46;margin-top:0;">🟢 SPIN Protocol</h2>
+
+        <p style="color:#334155;line-height:1.8;">
+            <b>SPIN (Sensor Protocols for Information via Negotiation)</b> is a data-centric protocol
+            that reduces redundant transmissions using <b>metadata negotiation</b>.
+            Instead of blindly flooding packets, nodes first advertise what data they have.
+            Only interested neighbors request the data, and then the data is transmitted.
+        </p>
+
+        <h3 style="color:#065f46;">Key Features</h3>
+        <ul style="color:#334155;line-height:1.9;">
+            <li><b>Data negotiation</b> prevents unnecessary transmissions</li>
+            <li><b>Metadata-based communication</b> (small advertisement first)</li>
+            <li><b>Scalable</b> in dense networks</li>
+            <li>Reduces <b>redundant data</b> and saves energy</li>
+        </ul>
+
+        <h3 style="color:#065f46;">Working Steps (ADV–REQ–DATA)</h3>
+        <ol style="color:#334155;line-height:1.9;">
+            <li><b>ADV</b>: Node advertises metadata of available data.</li>
+            <li><b>REQ</b>: Neighbor requests the data if needed.</li>
+            <li><b>DATA</b>: Actual data is transmitted after request.</li>
+        </ol>
+
+        <h3 style="color:#065f46;">Where SPIN Performs Best</h3>
+        <ul style="color:#334155;line-height:1.9;">
+            <li>Dense networks where redundancy is high</li>
+            <li>Event-based sensing (many nodes sense same event)</li>
+            <li>Energy-limited scenarios where saving transmissions matters</li>
+        </ul>
+
+        <h3 style="color:#065f46;">Advantages</h3>
+        <ul style="color:#334155;line-height:1.9;">
+            <li>Significantly reduces redundant transmissions</li>
+            <li>Energy efficient compared to flooding</li>
+            <li>Improves lifetime by limiting unnecessary communication</li>
+        </ul>
+
+        <h3 style="color:#065f46;">Limitations</h3>
+        <ul style="color:#334155;line-height:1.9;">
+            <li>Data may not reach far nodes if intermediate nodes are not interested</li>
+            <li>Possible delay because negotiation happens before data transmission</li>
+            <li>Not ideal for strict real-time delivery requirements</li>
+        </ul>
+    </div>
+
+    <!-- ================= COMPARISON ================= -->
+    <div style="
+        background:#f8fafc;
+        padding:25px;
+        border-radius:20px;
+        margin-top:35px;
+        box-shadow:0 15px 30px rgba(0,0,0,0.2);
+    ">
+        <h2 style="color:#1e3a8a;margin-top:0;">📊 LEACH vs SPIN (Quick Comparison)</h2>
+
+        <table style="
+            width:100%;
+            border-collapse:collapse;
+            margin-top:15px;
+            text-align:center;
+        ">
+            <tr style="background:#2563eb;color:white;">
+                <th style="padding:12px;">Feature</th>
+                <th>LEACH</th>
+                <th>SPIN</th>
+            </tr>
+            <tr>
+                <td><b>Routing Type</b></td>
+                <td>Cluster-based</td>
+                <td>Negotiation-based</td>
+            </tr>
+            <tr>
+                <td><b>Main Idea</b></td>
+                <td>Rotate Cluster Heads</td>
+                <td>ADV–REQ–DATA negotiation</td>
+            </tr>
+            <tr>
+                <td><b>Energy Efficiency</b></td>
+                <td>Moderate–High</td>
+                <td>High (less redundancy)</td>
+            </tr>
+            <tr>
+                <td><b>Redundant Data</b></td>
+                <td>Possible</td>
+                <td>Mostly eliminated</td>
+            </tr>
+            <tr>
+                <td><b>Network Lifetime</b></td>
+                <td>Good</td>
+                <td>Often better</td>
+            </tr>
+            <tr>
+                <td><b>Best For</b></td>
+                <td>Periodic reporting</td>
+                <td>Event-based dense networks</td>
+            </tr>
+        </table>
+
+        <p style="color:#475569;margin:18px 0 0;line-height:1.7;">
+            ✅ In many cases, <b>SPIN</b> saves more energy by avoiding redundant transmissions, while
+            <b>LEACH</b> performs strongly when clustering is stable and balanced.
+        </p>
+    </div>
+
+</div>
+
+</body>
+{% endblock %}

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Performance Analytics</title>
+</head>
+
+<body style="
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#1e3a8a,#2563eb,#1e40af);
+    min-height:100vh;
+">
+
+<!-- ================= NAVBAR (SAME AS ABOUT) ================= -->
+<!-- ================= NAVBAR (SAME AS ANALYTICS) ================= -->
+<nav style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 35px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    position:sticky;
+    top:0;
+    z-index:999;
+">
+
+    <!-- BRAND -->
+    <div style="
+        color:white;
+        font-size:20px;
+        font-weight:800;
+        white-space:nowrap;
+    ">
+        📡 WSN Simulator
+    </div>
+
+    <!-- MAIN LINKS -->
+    <div style="
+        display:flex;
+        gap:14px;
+        align-items:center;
+        flex-wrap:nowrap;
+        justify-content:flex-end;
+        white-space:nowrap;
+    ">
+
+        {% for name, link, color in [
+            ('🏠 Home','index','#22c55e'),
+            ('▶ Simulation','overview','#38bdf8'),
+            ('🌐 Network','network','#a78bfa'),
+            ('📊 Compare','comparison','#f97316')
+        ] %}
+        <a href="{{ url_for(link) }}"
+           style="
+            padding:9px 16px;
+            border-radius:22px;
+            color:white;
+            text-decoration:none;
+            font-weight:700;
+            background:{{ color }};
+            box-shadow:0 8px 18px rgba(0,0,0,0.22);
+            transition:all 0.25s ease;
+            white-space:nowrap;
+           "
+           onmouseover="this.style.transform='scale(1.07)'"
+           onmouseout="this.style.transform='scale(1)'">
+            {{ name }}
+        </a>
+        {% endfor %}
+
+        <div style="position:relative;">
+            <button id="moreBtn" type="button"
+                style="
+                    padding:9px 16px;
+                    border:none;
+                    border-radius:22px;
+                    background:#0ea5e9;
+                    color:white;
+                    font-weight:800;
+                    cursor:pointer;
+                    box-shadow:0 8px 18px rgba(0,0,0,0.22);
+                ">
+                More ▾
+            </button>
+
+            <div id="dropdownMenu" style="
+    position:absolute;
+    top:48px;
+    right:0;
+    background:white;
+    border-radius:14px;
+    box-shadow:0 18px 40px rgba(0,0,0,0.25);
+    display:none;
+    flex-direction:column;
+    min-width:200px;
+    overflow:hidden;
+">
+    <a href="{{ url_for('leach') }}" style="dropdown">🔵 LEACH</a>
+    <a href="{{ url_for('spin') }}" style="dropdown">🟢 SPIN</a>
+    <a href="{{ url_for('sensor_dashboard') }}" style="dropdown">📡 Sensor</a>
+    <a href="{{ url_for('analytics') }}" style="dropdown">📈 Analytics</a>
+    <a href="{{ url_for('dashboard') }}" style="dropdown">📊 Dashboard</a>
+    <a href="{{ url_for('protocols') }}" style="dropdown">📚 Protocols</a>
+    <a href="{{ url_for('logout') }}" style="dropdown">🚪 Logout</a>
+</div>
+
+        </div>
+
+    </div>
+</nav>
+
+<style>
+a[style="dropdown"]{
+    padding:12px 14px;
+    text-decoration:none;
+    color:#0f172a;
+    font-weight:700;
+    border-bottom:1px solid #e2e8f0;
+    background:white;
+    transition:0.2s;
+}
+a[style="dropdown"]:hover{
+    background:#f1f5f9;
+}
+</style>
+
+
+
+
+
+
+</style>
+
+<script>
+const btn = document.getElementById("moreBtn");
+const menu = document.getElementById("dropdownMenu");
+
+btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menu.style.display = (menu.style.display === "flex") ? "none" : "flex";
+});
+
+document.addEventListener("click", () => {
+    menu.style.display = "none";
+});
+</script>
+
+<!-- ================= CONTENT ================= -->
+<div style="
+    max-width:900px;
+    margin:60px auto;
+    text-align:center;
+">
+
+    <h1 style="color:white;font-size:36px;">
+        📈 Performance Analytics
+    </h1>
+
+    <p style="color:#e2e8f0;">
+        Graphical comparison of LEACH and SPIN protocols
+    </p>
+
+    <!-- GRAPH CARD -->
+    <div style="
+        background:white;
+        padding:30px;
+        border-radius:25px;
+        box-shadow:0 20px 40px rgba(0,0,0,0.25);
+        margin-top:40px;
+    ">
+        <img src="{{ url_for('static', filename=graph) }}"
+             style="width:100%;max-width:700px;border-radius:15px;">
+    </div>
+
+</div>
+<!-- ================= ANALYTICS SECTIONS CONTAINER ================= -->
+<div style="
+    max-width:900px;
+    margin:30px auto 60px;
+">
+
+    <!-- ================= PERFORMANCE TABLE ================= -->
+    <div style="
+        background:white;
+        padding:28px;
+        border-radius:22px;
+        box-shadow:0 18px 35px rgba(0,0,0,0.25);
+        margin-bottom:25px;
+    ">
+
+        <h2 style="color:#1e3a8a;margin-top:0;text-align:center;">
+            📊 LEACH vs SPIN Performance
+        </h2>
+
+        <table style="
+            width:100%;
+            border-collapse:collapse;
+            font-size:15px;
+            text-align:center;
+        ">
+            <tr style="background:#2563eb;color:white;">
+                <th style="padding:12px;">Metric</th>
+                <th>LEACH</th>
+                <th>SPIN</th>
+                <th>Better</th>
+            </tr>
+
+            <tr>
+                <td style="padding:10px;">Energy</td>
+                <td>80</td>
+                <td style="color:#16a34a;font-weight:bold;">60</td>
+                <td>SPIN</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+                <td style="padding:10px;">Delay</td>
+                <td>1.8 s</td>
+                <td style="color:#16a34a;font-weight:bold;">1.1 s</td>
+                <td>SPIN</td>
+            </tr>
+            <tr>
+                <td style="padding:10px;">Throughput</td>
+                <td>250 kbps</td>
+                <td style="color:#16a34a;font-weight:bold;">420 kbps</td>
+                <td>SPIN</td>
+            </tr>
+            <tr style="background:#f8fafc;">
+                <td style="padding:10px;">Lifetime</td>
+                <td>65%</td>
+                <td style="color:#16a34a;font-weight:bold;">85%</td>
+                <td>SPIN</td>
+            </tr>
+            <tr>
+                <td style="padding:10px;">PDR</td>
+                <td>88%</td>
+                <td style="color:#16a34a;font-weight:bold;">95%</td>
+                <td>SPIN</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ================= PROTOCOL CARDS ================= -->
+    <div style="
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:20px;
+    ">
+
+        <!-- LEACH -->
+        <div style="
+            background:white;
+            padding:25px;
+            border-radius:22px;
+            box-shadow:0 18px 35px rgba(0,0,0,0.25);
+        ">
+            <h3 style="color:#2563eb;margin-top:0;">🔵 LEACH Protocol</h3>
+            <ul style="color:#475569;line-height:1.7;padding-left:18px;">
+                <li>Cluster-based routing</li>
+                <li>Uses rotating cluster heads</li>
+                <li>Balanced energy usage</li>
+                <li>Higher delay than SPIN</li>
+                <li>Moderate throughput</li>
+            </ul>
+        </div>
+
+        <!-- SPIN -->
+        <div style="
+            background:white;
+            padding:25px;
+            border-radius:22px;
+            box-shadow:0 18px 35px rgba(0,0,0,0.25);
+        ">
+            <h3 style="color:#16a34a;margin-top:0;">🟢 SPIN Protocol</h3>
+            <ul style="color:#475569;line-height:1.7;padding-left:18px;">
+                <li>Negotiation-based routing</li>
+                <li>Uses ADV–REQ–DATA model</li>
+                <li>Prevents redundant transmissions</li>
+                <li>Lower delay</li>
+                <li>Higher throughput and lifetime</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- ================= CONCLUSION ================= -->
+    <div style="
+        background:white;
+        padding:25px;
+        border-radius:22px;
+        box-shadow:0 18px 35px rgba(0,0,0,0.25);
+        margin-top:25px;
+        text-align:center;
+    ">
+        <h3 style="color:#1e3a8a;margin-top:0;">📌 Conclusion</h3>
+        <p style="color:#475569;line-height:1.7;margin:0;">
+            SPIN outperforms LEACH in energy efficiency, delay, throughput,
+            and network lifetime due to its redundancy-avoidance mechanism.
+            It is more suitable for dynamic and energy-constrained sensor networks.
+        </p>
+    </div>
+
+</div>
+
+
+
+</body>
+</html>

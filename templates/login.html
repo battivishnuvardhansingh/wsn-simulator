@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WSN Login</title>
+</head>
+
+<body style="
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#1e3a8a,#2563eb,#1e40af);
+    font-family:'Segoe UI',sans-serif;
+">
+
+    <div style="
+        width:360px;
+        background:#ffffff;
+        padding:35px;
+        border-radius:18px;
+        box-shadow:0 20px 40px rgba(0,0,0,0.25);
+        text-align:center;
+    ">
+
+        <!-- HEADING -->
+        <h1 style="
+            margin-bottom:8px;
+            color:#1e3a8a;
+            font-size:30px;
+        ">
+            🔐 WSN Login
+        </h1>
+
+        <p style="
+            margin-bottom:25px;
+            color:#64748b;
+            font-size:14px;
+        ">
+            Wireless Sensor Network Access
+        </p>
+
+        <!-- FORM -->
+        <form method="POST">
+
+            <!-- USERNAME -->
+            <div style="margin-bottom:18px;">
+                <span style="font-size:18px;">👤</span>
+                <input type="text" name="username" placeholder="Username" required
+                       style="
+                       width:85%;
+                       padding:10px;
+                       margin-left:6px;
+                       border-radius:8px;
+                       border:1px solid #cbd5f5;
+                       outline:none;
+                       font-size:15px;
+                       ">
+            </div>
+
+            <!-- PASSWORD -->
+            <div style="margin-bottom:22px;">
+                <span style="font-size:18px;">🔑</span>
+                <input type="password" name="password" placeholder="Password" required
+                       style="
+                       width:85%;
+                       padding:10px;
+                       margin-left:6px;
+                       border-radius:8px;
+                       border:1px solid #cbd5f5;
+                       outline:none;
+                       font-size:15px;
+                       ">
+            </div>
+
+            <!-- LOGIN BUTTON -->
+            <button type="submit"
+                    style="
+                    width:100%;
+                    padding:12px;
+                    font-size:16px;
+                    font-weight:600;
+                    color:#ffffff;
+                    border:none;
+                    border-radius:25px;
+                    background:linear-gradient(135deg,#22c55e,#16a34a);
+                    cursor:pointer;
+                    box-shadow:0 10px 22px rgba(34,197,94,0.45);
+                    transition:all 0.3s ease;
+                    "
+                    onmouseover="
+                    this.style.transform='scale(1.05)';
+                    this.style.boxShadow='0 15px 30px rgba(34,197,94,0.65)';
+                    "
+                    onmouseout="
+                    this.style.transform='scale(1)';
+                    this.style.boxShadow='0 10px 22px rgba(34,197,94,0.45)';
+                    ">
+                🚀 Login
+            </button>
+
+        </form>
+
+        <!-- ERROR MESSAGE -->
+        {% if error %}
+        <p style="
+            color:red;
+            margin-top:15px;
+            font-size:14px;
+        ">
+            ❌ {{ error }}
+        </p>
+        {% endif %}
+
+        <!-- REGISTER LINK -->
+        <p style="
+            margin-top:20px;
+            font-size:14px;
+            color:#475569;
+        ">
+            Don’t have an account?
+            <a href="{{ url_for('register') }}"
+               style="
+               color:#2563eb;
+               text-decoration:none;
+               font-weight:600;
+               ">
+                Register
+            </a>
+        </p>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="box">
+    <h2>Program 2: Neighbor Discovery</h2>
+
+    <p><b>Node 1:</b> {{ node1 }}</p>
+    <p><b>Node 2:</b> {{ node2 }}</p>
+    <p><b>Distance:</b> {{ distance }}</p>
+    <p><b>Transmission Range:</b> {{ R }}</p>
+
+    {% if can_communicate %}
+        <h3 style="color:green;">Nodes CAN Communicate</h3>
+    {% else %}
+        <h3 style="color:red;">Nodes CANNOT Communicate</h3>
+    {% endif %}
+</div>
+
+{% endblock %}

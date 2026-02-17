@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Network Topology</title>
+</head>
+
+<body style="
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#1e3a8a,#2563eb,#1e40af);
+    min-height:100vh;
+">
+
+<!-- ================= NAVBAR (SAME AS INDEX) ================= -->
+<nav style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 35px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    position:sticky;
+    top:0;
+    z-index:999;
+">
+
+    <!-- BRAND -->
+    <div style="color:white;font-size:20px;font-weight:800;">
+        📡 WSN Simulator
+    </div>
+
+    <!-- MAIN LINKS -->
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+
+        {% for name, link, color in [
+            ('🏠 Home','index','#22c55e'),
+            ('▶ Simulation','overview','#38bdf8'),
+            ('🌐 Network','network','#a78bfa'),
+            ('📊 Compare','comparison','#f97316')
+        ] %}
+        <a href="{{ url_for(link) }}"
+           style="
+            padding:9px 16px;
+            border-radius:22px;
+            color:white;
+            text-decoration:none;
+            font-weight:700;
+            background:{{ color }};
+            box-shadow:0 8px 18px rgba(0,0,0,0.22);
+            transition:all 0.25s ease;
+           "
+           onmouseover="this.style.transform='scale(1.07)'"
+           onmouseout="this.style.transform='scale(1)'">
+            {{ name }}
+        </a>
+        {% endfor %}
+
+        <!-- DROPDOWN -->
+        <div style="position:relative;">
+            <button id="moreBtn" type="button"
+                style="
+                    padding:9px 16px;
+                    border:none;
+                    border-radius:22px;
+                    background:#0ea5e9;
+                    color:white;
+                    font-weight:800;
+                    cursor:pointer;
+                    box-shadow:0 8px 18px rgba(0,0,0,0.22);
+                ">
+                More ▾
+            </button>
+
+            <div id="dropdownMenu" style="
+                position:absolute;
+                top:48px;
+                right:0;
+                background:white;
+                border-radius:14px;
+                box-shadow:0 18px 40px rgba(0,0,0,0.25);
+                display:none;
+                flex-direction:column;
+                min-width:200px;
+                overflow:hidden;
+            ">
+                <a href="{{ url_for('leach') }}" style="dropdown">🔵 LEACH</a>
+                <a href="{{ url_for('spin') }}" style="dropdown">🟢 SPIN</a>
+                <a href="{{ url_for('analytics') }}" style="dropdown">📈 Analytics</a>
+                <a href="{{ url_for('dashboard') }}" style="dropdown">📊 Dashboard</a>
+                <a href="{{ url_for('protocols') }}" style="dropdown">📚 Protocols</a>
+                <a href="{{ url_for('sensor_dashboard') }}" style="dropdown">📡 Sensor</a>
+                
+                
+                <a href="{{ url_for('logout') }}" style="dropdown">🚪 Logout</a>
+            </div>
+        </div>
+
+    </div>
+</nav>
+
+<style>
+a[style="dropdown"]{
+    padding:12px 14px;
+    text-decoration:none;
+    color:#0f172a;
+    font-weight:700;
+    border-bottom:1px solid #e2e8f0;
+    background:white;
+    transition:0.2s;
+}
+a[style="dropdown"]:hover{
+    background:#f1f5f9;
+}
+</style>
+
+<script>
+const btn = document.getElementById("moreBtn");
+const menu = document.getElementById("dropdownMenu");
+
+btn.addEventListener("click", () => {
+    menu.style.display = (menu.style.display === "flex") ? "none" : "flex";
+});
+
+document.addEventListener("click", (e) => {
+    if (!btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.style.display = "none";
+    }
+});
+</script>
+
+<!-- ================= CONTENT AREA ================= -->
+<div style="
+    max-width:900px;
+    margin:60px auto;
+    text-align:center;
+">
+
+    <!-- TITLE -->
+    <h1 style="font-size:36px;color:white;margin-bottom:10px;">
+        🌐 Generated Network Topology
+    </h1>
+
+    <p style="color:#e2e8f0;font-size:15px;margin-bottom:35px;">
+        Randomly generated Wireless Sensor Network graph
+    </p>
+
+    <!-- GRAPH -->
+    <div style="
+        padding:25px;
+        background:#f8fafc;
+        border-radius:22px;
+        box-shadow:0 18px 35px rgba(0,0,0,0.25);
+        margin-bottom:40px;
+    ">
+        <img src="{{ url_for('static', filename='graph.png') }}"
+             style="width:100%;max-width:650px;border-radius:18px;">
+    </div>
+
+    <!-- PACKET TRANSMISSION -->
+    <div style="
+        margin:40px auto;
+        max-width:700px;
+        background:white;
+        padding:25px;
+        border-radius:22px;
+        box-shadow:0 18px 35px rgba(0,0,0,0.25);
+    ">
+
+        <h2 style="color:#1e3a8a;">📡 Packet Transmission</h2>
+
+        <p id="packetStatus" style="color:#64748b;">
+            Preparing data packet...
+        </p>
+
+        <div style="
+            position:relative;
+            height:12px;
+            width:100%;
+            background:#e2e8f0;
+            border-radius:20px;
+            margin:25px 0;
+            overflow:hidden;
+        ">
+            <div id="progressBar" style="
+                height:100%;
+                width:0%;
+                background:linear-gradient(90deg,#22c55e,#16a34a);
+            "></div>
+
+            <div id="packet" style="
+                position:absolute;
+                top:-6px;
+                left:0%;
+                width:24px;
+                height:24px;
+                background:#22c55e;
+                border-radius:50%;
+                box-shadow:0 0 15px rgba(34,197,94,0.8);
+            "></div>
+        </div>
+
+        <p style="color:#475569;">
+            Source ➜ Intermediate Nodes ➜ Destination
+        </p>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div style="display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:40px;">
+
+        <a href="{{ url_for('leach') }}"
+           style="
+           padding:16px 38px;
+           font-size:18px;
+           font-weight:700;
+           color:white;
+           text-decoration:none;
+           border-radius:40px;
+           background:linear-gradient(135deg,#22c55e,#16a34a);
+           box-shadow:0 14px 30px rgba(34,197,94,0.6);
+           ">
+            ▶ Run LEACH
+        </a>
+
+        <a href="{{ url_for('spin') }}"
+           style="
+           padding:16px 38px;
+           font-size:18px;
+           font-weight:700;
+           color:white;
+           text-decoration:none;
+           border-radius:40px;
+           background:linear-gradient(135deg,#fb923c,#f97316);
+           box-shadow:0 14px 30px rgba(249,115,22,0.6);
+           ">
+            ⚡ Run SPIN
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+let progress = 0;
+const packet = document.getElementById("packet");
+const bar = document.getElementById("progressBar");
+const statusText = document.getElementById("packetStatus");
+
+const transmission = setInterval(() => {
+    progress += 2;
+
+    bar.style.width = progress + "%";
+    packet.style.left = progress + "%";
+
+    if (progress < 30) {
+        statusText.innerText = "Transmitting from Source node...";
+    } else if (progress < 70) {
+        statusText.innerText = "Routing through intermediate nodes...";
+    } else if (progress < 100) {
+        statusText.innerText = "Approaching destination...";
+    } else {
+        statusText.innerText = "Packet successfully delivered!";
+        clearInterval(transmission);
+    }
+
+}, 80);
+</script>
+
+</body>
+</html>

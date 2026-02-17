@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="box">
+    <h2>Program 1: Random Node Generation</h2>
+
+    <ul style="list-style-type:none;">
+        {% for node in nodes %}
+            <li>Node {{ loop.index }} → ({{ node[0] }}, {{ node[1] }})</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% endblock %}

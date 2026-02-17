@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simulation Dashboard</title>
+</head>
+
+<body style="
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#1e3a8a,#2563eb,#1e40af);
+    min-height:100vh;
+">
+
+<!-- ================= NAVBAR (SAME AS INDEX) ================= -->
+<nav style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 35px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+    position:sticky;
+    top:0;
+    z-index:999;
+">
+
+    <!-- BRAND -->
+    <div style="color:white;font-size:20px;font-weight:800;">
+        📡 WSN Simulator
+    </div>
+
+    <!-- MAIN LINKS -->
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+
+        {% for name, link, color in [
+            ('🏠 Home','index','#22c55e'),
+            ('▶ Simulation','overview','#38bdf8'),
+            ('🌐 Network','network','#a78bfa'),
+            ('📊 Compare','comparison','#f97316')
+        ] %}
+        <a href="{{ url_for(link) }}"
+           style="
+            padding:9px 16px;
+            border-radius:22px;
+            color:white;
+            text-decoration:none;
+            font-weight:700;
+            background:{{ color }};
+            box-shadow:0 8px 18px rgba(0,0,0,0.22);
+            transition:all 0.25s ease;
+           "
+           onmouseover="this.style.transform='scale(1.07)'"
+           onmouseout="this.style.transform='scale(1)'">
+            {{ name }}
+        </a>
+        {% endfor %}
+
+        <!-- DROPDOWN -->
+        <div style="position:relative;">
+            <button id="moreBtn" type="button"
+                style="
+                    padding:9px 16px;
+                    border:none;
+                    border-radius:22px;
+                    background:#0ea5e9;
+                    color:white;
+                    font-weight:800;
+                    cursor:pointer;
+                    box-shadow:0 8px 18px rgba(0,0,0,0.22);
+                ">
+                More ▾
+            </button>
+
+            <div id="dropdownMenu" style="
+    position:absolute;
+    top:48px;
+    right:0;
+    background:white;
+    border-radius:14px;
+    box-shadow:0 18px 40px rgba(0,0,0,0.25);
+    display:none;
+    flex-direction:column;
+    min-width:200px;
+    overflow:hidden;
+">
+    <a href="{{ url_for('leach') }}" style="dropdown">🔵 LEACH</a>
+    <a href="{{ url_for('spin') }}" style="dropdown">🟢 SPIN</a>
+    <a href="{{ url_for('sensor_dashboard') }}" style="dropdown">📡 Sensor</a>
+    <a href="{{ url_for('analytics') }}" style="dropdown">📈 Analytics</a>
+    <a href="{{ url_for('dashboard') }}" style="dropdown">📊 Dashboard</a>
+    <a href="{{ url_for('protocols') }}" style="dropdown">📚 Protocols</a>
+    <a href="{{ url_for('logout') }}" style="dropdown">🚪 Logout</a>
+</div>
+
+        </div>
+
+    </div>
+</nav>
+
+<style>
+a[style="dropdown"]{
+    padding:12px 14px;
+    text-decoration:none;
+    color:#0f172a;
+    font-weight:700;
+    border-bottom:1px solid #e2e8f0;
+    background:white;
+    transition:0.2s;
+}
+a[style="dropdown"]:hover{
+    background:#f1f5f9;
+}
+</style>
+
+<script>
+const btn = document.getElementById("moreBtn");
+const menu = document.getElementById("dropdownMenu");
+
+btn.addEventListener("click", () => {
+    menu.style.display = (menu.style.display === "flex") ? "none" : "flex";
+});
+
+document.addEventListener("click", (e) => {
+    if (!btn.contains(e.target) && !menu.contains(e.target)) {
+        menu.style.display = "none";
+    }
+});
+</script>
+
+<!-- ================= MAIN CARD ================= -->
+<div style="
+    max-width:900px;
+    margin:60px auto;
+    padding:45px;
+    background:rgba(255,255,255,0.96);
+    border-radius:28px;
+    box-shadow:0 30px 60px rgba(0,0,0,0.35);
+    text-align:center;
+">
+
+    <h1 style="color:#1e3a8a;">📊 Simulation Dashboard</h1>
+    <p style="color:#64748b;">History of protocol comparisons</p>
+
+    {% if history %}
+    <table style="
+    width:100%;
+    border-collapse:collapse;
+    margin-top:30px;
+    font-size:15px;
+    text-align:center;
+">
+    <tr style="background:#2563eb;color:white;">
+        <th style="padding:12px;">LEACH Energy</th>
+        <th>SPIN Energy</th>
+        <th>LEACH Delay</th>
+        <th>SPIN Delay</th>
+        <th>LEACH Throughput</th>
+        <th>SPIN Throughput</th>
+        <th>Winner</th>
+    </tr>
+
+    {% for leach, spin in history %}
+    <tr style="border-bottom:1px solid #e5e7eb;">
+        <td style="padding:10px;">{{ leach }}</td>
+        <td>{{ spin }}</td>
+
+        <!-- Static values for now -->
+        <td>1.8</td>
+        <td>1.1</td>
+        <td>250</td>
+        <td>420</td>
+
+        <td>
+            {% if spin < leach %}
+                🟢 SPIN
+            {% else %}
+                🔵 LEACH
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+    {% else %}
+        <p style="margin-top:30px;color:#ef4444;">
+            No simulation data yet. Run a comparison first.
+        </p>
+    {% endif %}
+
+</div>
+<center>
+<div style="margin-top:20px;">
+    <a href="{{ url_for('clear_history') }}"
+       style="
+        padding:10px 18px;
+        background:#ef4444;
+        color:white;
+        text-decoration:none;
+        border-radius:20px;
+        font-weight:700;
+        box-shadow:0 8px 18px rgba(0,0,0,0.25);
+       "
+       onclick="return confirm('Are you sure you want to delete all history?')">
+        🗑 Clear History
+    </a>
+</div>
+</center>
+
+</body>
+</html>
